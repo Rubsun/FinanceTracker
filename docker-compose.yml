@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: finance-tracker-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: finance-tracker
+    networks:
+      - finance-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: finance-tracker-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/finance-tracker
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-key-in-production}
+      JWT_EXPIRES_IN: 7d
+      BCRYPT_ROUNDS: 10
+    depends_on:
+      - mongodb
+    networks:
+      - finance-network
+    volumes:
+      - ./public:/app/public
+
+volumes:
+  mongodb_data:
+
+networks:
+  finance-network:
+    driver: bridge
+
