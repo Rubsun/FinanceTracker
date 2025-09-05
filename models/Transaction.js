@@ -37,7 +37,6 @@ const transactionSchema = new mongoose.Schema({
   },
 });
 
-// Index for efficient queries
 transactionSchema.index({ user: 1, date: -1 });
 transactionSchema.index({ user: 1, category: 1 });
 

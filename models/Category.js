@@ -23,7 +23,6 @@ const categorySchema = new mongoose.Schema({
   },
 });
 
-// Ensure unique category name per user and type
 categorySchema.index({ name: 1, user: 1, type: 1 }, { unique: true });
 
 module.exports = mongoose.model('Category', categorySchema);
