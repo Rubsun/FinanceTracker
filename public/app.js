@@ -1,0 +1,353 @@
+const API_URL = window.location.origin + '/api';
+let token = localStorage.getItem('token');
+let currentUser = null;
+let currentPage = 1;
+let currentFilter = '';
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupAuthTabs();
+    if (token) {
+        checkAuth();
+    }
+});
+
+function setupAuthTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`${tab}-form`).classList.add('active');
+        });
+    });
+}
+
+async function checkAuth() {
+    try {
+        const response = await fetch(`${API_URL}/auth/me`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (response.ok) {
+            const data = await response.json();
+            currentUser = data.data.user;
+            showMainScreen();
+            loadDashboard();
+        } else {
+            localStorage.removeItem('token');
+            token = null;
+        }
+    } catch (error) {
+        console.error('Auth check failed:', error);
+    }
+}
+
+async function handleLogin() {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    const errorEl = document.getElementById('auth-error');
+
+    try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            token = data.data.token;
+            currentUser = data.data.user;
+            localStorage.setItem('token', token);
+            showMainScreen();
+            loadDashboard();
+            errorEl.classList.remove('show');
+        } else {
+            errorEl.textContent = data.error || 'Ошибка входа';
+            errorEl.classList.add('show');
+        }
+    } catch (error) {
+        errorEl.textContent = 'Ошибка соединения';
+        errorEl.classList.add('show');
+    }
+}
+
+async function handleRegister() {
+    const username = document.getElementById('register-username').value;
+    const email = document.getElementById('register-email').value;
+    const password = document.getElementById('register-password').value;
+    const errorEl = document.getElementById('register-error');
+
+    try {
+        const response = await fetch(`${API_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            token = data.data.token;
+            currentUser = data.data.user;
+            localStorage.setItem('token', token);
+            showMainScreen();
+            loadDashboard();
+            errorEl.classList.remove('show');
+        } else {
+            errorEl.textContent = data.error || 'Ошибка регистрации';
+            errorEl.classList.add('show');
+        }
+    } catch (error) {
+        errorEl.textContent = 'Ошибка соединения';
+        errorEl.classList.add('show');
+    }
+}
+
+function handleLogout() {
+    token = null;
+    currentUser = null;
+    localStorage.removeItem('token');
+    document.getElementById('auth-screen').classList.add('active');
+    document.getElementById('main-screen').classList.remove('active');
+}
+
+function showMainScreen() {
+    document.getElementById('auth-screen').classList.remove('active');
+    document.getElementById('main-screen').classList.add('active');
+    document.getElementById('username-display').textContent = currentUser.username;
+}
+
+async function loadDashboard() {
+    await Promise.all([
+        loadStats(),
+        loadCategories(),
+        loadTransactions()
+    ]);
+}
+
+async function loadStats() {
+    try {
+        const response = await fetch(`${API_URL}/transactions/stats/summary`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        if (data.success) {
+            document.getElementById('total-income').textContent = formatCurrency(data.data.totalIncome);
+            document.getElementById('total-expense').textContent = formatCurrency(data.data.totalExpense);
+            document.getElementById('total-balance').textContent = formatCurrency(data.data.balance);
+        }
+    } catch (error) {
+        console.error('Failed to load stats:', error);
+    }
+}
+
+async function loadCategories() {
+    try {
+        const response = await fetch(`${API_URL}/categories`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        if (data.success) {
+            renderCategories(data.data);
+            populateCategorySelect(data.data);
+        }
+    } catch (error) {
+        console.error('Failed to load categories:', error);
+    }
+}
+
+function renderCategories(categories) {
+    const container = document.getElementById('categories-list');
+    container.innerHTML = '';
+    categories.forEach(cat => {
+        const div = document.createElement('div');
+        div.className = 'category-item';
+        div.innerHTML = `
+            <span>${cat.name}</span>
+            <span class="category-badge ${cat.type}">${cat.type === 'income' ? 'Доход' : 'Расход'}</span>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function populateCategorySelect(categories) {
+    const select = document.getElementById('transaction-category');
+    const type = document.getElementById('transaction-type').value;
+    select.innerHTML = '<option value="">Выберите категорию</option>';
+    categories.filter(cat => cat.type === type).forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat._id;
+        option.textContent = cat.name;
+        select.appendChild(option);
+    });
+}
+
+document.getElementById('transaction-type').addEventListener('change', () => {
+    loadCategories();
+});
+
+async function loadTransactions(page = 1) {
+    try {
+        let url = `${API_URL}/transactions?page=${page}&limit=10`;
+        if (currentFilter) {
+            url += `&type=${currentFilter}`;
+        }
+        const response = await fetch(url, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        if (data.success) {
+            renderTransactions(data.data);
+            renderPagination(data.pagination);
+            currentPage = page;
+        }
+    } catch (error) {
+        console.error('Failed to load transactions:', error);
+    }
+}
+
+function renderTransactions(transactions) {
+    const container = document.getElementById('transactions-list');
+    container.innerHTML = '';
+    if (transactions.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Нет транзакций</p>';
+        return;
+    }
+    transactions.forEach(trans => {
+        const div = document.createElement('div');
+        div.className = `transaction-item ${trans.type}`;
+        div.innerHTML = `
+            <div class="transaction-info">
+                <h4>${trans.description || 'Без описания'}</h4>
+                <p>${trans.category.name} • ${formatDate(trans.date)}</p>
+            </div>
+            <div class="transaction-amount">
+                ${trans.type === 'income' ? '+' : '-'}${formatCurrency(trans.amount)}
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function renderPagination(pagination) {
+    const container = document.getElementById('pagination');
+    container.innerHTML = '';
+    if (pagination.pages <= 1) return;
+
+    for (let i = 1; i <= pagination.pages; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        if (i === pagination.page) {
+            btn.classList.add('active');
+        }
+        btn.addEventListener('click', () => loadTransactions(i));
+        container.appendChild(btn);
+    }
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.type;
+        loadTransactions(1);
+    });
+});
+
+function showAddCategoryModal() {
+    document.getElementById('add-category-modal').classList.add('active');
+}
+
+function showAddTransactionModal() {
+    document.getElementById('transaction-date').value = new Date().toISOString().split('T')[0];
+    loadCategories();
+    document.getElementById('add-transaction-modal').classList.add('active');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove('active');
+}
+
+async function addCategory() {
+    const name = document.getElementById('category-name').value;
+    const type = document.getElementById('category-type').value;
+
+    try {
+        const response = await fetch(`${API_URL}/categories`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ name, type })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+            closeModal('add-category-modal');
+            document.getElementById('category-name').value = '';
+            loadCategories();
+        } else {
+            alert(data.error || 'Ошибка создания категории');
+        }
+    } catch (error) {
+        alert('Ошибка соединения');
+    }
+}
+
+async function addTransaction() {
+    const amount = parseFloat(document.getElementById('transaction-amount').value);
+    const type = document.getElementById('transaction-type').value;
+    const category = document.getElementById('transaction-category').value;
+    const description = document.getElementById('transaction-description').value;
+    const date = document.getElementById('transaction-date').value;
+
+    try {
+        const response = await fetch(`${API_URL}/transactions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ amount, type, category, description, date })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+            closeModal('add-transaction-modal');
+            document.getElementById('transaction-amount').value = '';
+            document.getElementById('transaction-description').value = '';
+            loadDashboard();
+        } else {
+            alert(data.error || 'Ошибка создания транзакции');
+        }
+    } catch (error) {
+        alert('Ошибка соединения');
+    }
+}
+
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('ru-RU', {
+        style: 'currency',
+        currency: 'RUB',
+        minimumFractionDigits: 0
+    }).format(amount);
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    }).format(date);
+}
+
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.classList.remove('active');
+    }
+}
+
