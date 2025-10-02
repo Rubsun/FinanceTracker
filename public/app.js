@@ -47,6 +47,12 @@ async function handleLogin() {
     const password = document.getElementById('login-password').value;
     const errorEl = document.getElementById('auth-error');
 
+    if (!email || !password) {
+        errorEl.textContent = 'Заполните все поля';
+        errorEl.classList.add('show');
+        return;
+    }
+
     try {
         const response = await fetch(`${API_URL}/auth/login`, {
             method: 'POST',
@@ -68,6 +74,7 @@ async function handleLogin() {
             errorEl.classList.add('show');
         }
     } catch (error) {
+        console.error('Login error:', error);
         errorEl.textContent = 'Ошибка соединения';
         errorEl.classList.add('show');
     }
@@ -78,6 +85,12 @@ async function handleRegister() {
     const email = document.getElementById('register-email').value;
     const password = document.getElementById('register-password').value;
     const errorEl = document.getElementById('register-error');
+
+    if (!username || !email || !password) {
+        errorEl.textContent = 'Заполните все поля';
+        errorEl.classList.add('show');
+        return;
+    }
 
     try {
         const response = await fetch(`${API_URL}/auth/register`, {
@@ -100,6 +113,7 @@ async function handleRegister() {
             errorEl.classList.add('show');
         }
     } catch (error) {
+        console.error('Register error:', error);
         errorEl.textContent = 'Ошибка соединения';
         errorEl.classList.add('show');
     }
