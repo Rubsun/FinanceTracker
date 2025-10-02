@@ -6,10 +6,31 @@ let currentFilter = '';
 
 document.addEventListener('DOMContentLoaded', () => {
     setupAuthTabs();
+    setupEventListeners();
     if (token) {
         checkAuth();
     }
 });
+
+function setupEventListeners() {
+    document.getElementById('login-btn').addEventListener('click', handleLogin);
+    document.getElementById('register-btn').addEventListener('click', handleRegister);
+    document.getElementById('logout-btn').addEventListener('click', handleLogout);
+    document.getElementById('add-category-btn').addEventListener('click', showAddCategoryModal);
+    document.getElementById('add-transaction-btn').addEventListener('click', showAddTransactionModal);
+    document.getElementById('close-category-modal').addEventListener('click', () => closeModal('add-category-modal'));
+    document.getElementById('close-transaction-modal').addEventListener('click', () => closeModal('add-transaction-modal'));
+    document.getElementById('submit-category-btn').addEventListener('click', addCategory);
+    document.getElementById('submit-transaction-btn').addEventListener('click', addTransaction);
+    
+    document.getElementById('login-password').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+    });
+    
+    document.getElementById('register-password').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleRegister();
+    });
+}
 
 function setupAuthTabs() {
     document.querySelectorAll('.tab-btn').forEach(btn => {

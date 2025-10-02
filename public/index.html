@@ -21,14 +21,14 @@
                 <div id="login-form" class="auth-form active">
                     <input type="email" id="login-email" placeholder="Email" required>
                     <input type="password" id="login-password" placeholder="Пароль" required>
-                    <button type="button" onclick="handleLogin()" class="btn btn-primary">Войти</button>
+                    <button type="button" id="login-btn" class="btn btn-primary">Войти</button>
                     <div id="auth-error" class="error-message"></div>
                 </div>
                 <div id="register-form" class="auth-form">
                     <input type="text" id="register-username" placeholder="Имя пользователя" required>
                     <input type="email" id="register-email" placeholder="Email" required>
                     <input type="password" id="register-password" placeholder="Пароль" required>
-                    <button type="button" onclick="handleRegister()" class="btn btn-primary">Зарегистрироваться</button>
+                    <button type="button" id="register-btn" class="btn btn-primary">Зарегистрироваться</button>
                     <div id="register-error" class="error-message"></div>
                 </div>
             </div>
@@ -40,7 +40,7 @@
                     <h2>💰 Finance Tracker</h2>
                     <div class="user-info">
                         <span id="username-display"></span>
-                        <button onclick="handleLogout()" class="btn btn-secondary">Выйти</button>
+                        <button type="button" id="logout-btn" class="btn btn-secondary">Выйти</button>
                     </div>
                 </div>
             </header>
@@ -80,14 +80,14 @@
                                 <button class="filter-btn" data-type="expense">Расходы</button>
                             </div>
                             <div id="categories-list" class="categories-list"></div>
-                            <button onclick="showAddCategoryModal()" class="btn btn-small">+ Добавить категорию</button>
+                            <button type="button" id="add-category-btn" class="btn btn-small">+ Добавить категорию</button>
                         </div>
                     </div>
 
                     <div class="content-area">
                         <div class="content-header">
                             <h3>Транзакции</h3>
-                            <button onclick="showAddTransactionModal()" class="btn btn-primary">+ Добавить транзакцию</button>
+                            <button type="button" id="add-transaction-btn" class="btn btn-primary">+ Добавить транзакцию</button>
                         </div>
                         <div id="transactions-list" class="transactions-list"></div>
                         <div id="pagination" class="pagination"></div>
@@ -98,20 +98,20 @@
 
         <div id="add-category-modal" class="modal">
             <div class="modal-content">
-                <span class="close" onclick="closeModal('add-category-modal')">&times;</span>
+                <span class="close" id="close-category-modal">&times;</span>
                 <h3>Добавить категорию</h3>
                 <input type="text" id="category-name" placeholder="Название категории">
                 <select id="category-type">
                     <option value="expense">Расход</option>
                     <option value="income">Доход</option>
                 </select>
-                <button onclick="addCategory()" class="btn btn-primary">Добавить</button>
+                <button type="button" id="submit-category-btn" class="btn btn-primary">Добавить</button>
             </div>
         </div>
 
         <div id="add-transaction-modal" class="modal">
             <div class="modal-content">
-                <span class="close" onclick="closeModal('add-transaction-modal')">&times;</span>
+                <span class="close" id="close-transaction-modal">&times;</span>
                 <h3>Добавить транзакцию</h3>
                 <input type="number" id="transaction-amount" placeholder="Сумма" step="0.01">
                 <select id="transaction-type">
@@ -123,7 +123,7 @@
                 </select>
                 <input type="text" id="transaction-description" placeholder="Описание">
                 <input type="date" id="transaction-date">
-                <button onclick="addTransaction()" class="btn btn-primary">Добавить</button>
+                <button type="button" id="submit-transaction-btn" class="btn btn-primary">Добавить</button>
             </div>
         </div>
     </div>
