@@ -4,6 +4,41 @@ let currentUser = null;
 let currentPage = 1;
 let currentFilter = '';
 
+function showNotification(type, title, message, duration = 5000) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+
+    const icons = {
+        success: '✅',
+        error: '❌',
+        info: 'ℹ️',
+        warning: '⚠️'
+    };
+
+    toast.innerHTML = `
+        <div class="toast-icon">${icons[type] || icons.info}</div>
+        <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('hiding');
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.remove();
+            }
+        }, 300);
+    }, duration);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     setupAuthTabs();
     setupEventListeners();
@@ -85,6 +120,7 @@ async function handleLogin() {
     const errorEl = document.getElementById('auth-error');
 
     if (!email || !password) {
+        showNotification('error', 'Ошибка', 'Заполните все поля');
         errorEl.textContent = 'Заполните все поля';
         errorEl.classList.add('show');
         return;
@@ -103,16 +139,28 @@ async function handleLogin() {
             token = data.data.token;
             currentUser = data.data.user;
             localStorage.setItem('token', token);
-            showMainScreen();
-            loadDashboard();
+            
+            document.getElementById('login-email').value = '';
+            document.getElementById('login-password').value = '';
             errorEl.classList.remove('show');
+            
+            showNotification('success', 'Успешный вход', `Добро пожаловать, ${currentUser.username}!`);
+            
+            setTimeout(() => {
+                showMainScreen();
+                loadDashboard();
+            }, 500);
         } else {
-            errorEl.textContent = data.error || 'Ошибка входа';
+            const errorMsg = data.error || 'Ошибка входа';
+            showNotification('error', 'Ошибка входа', errorMsg);
+            errorEl.textContent = errorMsg;
             errorEl.classList.add('show');
         }
     } catch (error) {
         console.error('Login error:', error);
-        errorEl.textContent = 'Ошибка соединения';
+        const errorMsg = 'Ошибка соединения с сервером';
+        showNotification('error', 'Ошибка', errorMsg);
+        errorEl.textContent = errorMsg;
         errorEl.classList.add('show');
     }
 }
@@ -124,7 +172,15 @@ async function handleRegister() {
     const errorEl = document.getElementById('register-error');
 
     if (!username || !email || !password) {
+        showNotification('error', 'Ошибка', 'Заполните все поля');
         errorEl.textContent = 'Заполните все поля';
+        errorEl.classList.add('show');
+        return;
+    }
+
+    if (password.length < 6) {
+        showNotification('error', 'Ошибка', 'Пароль должен содержать минимум 6 символов');
+        errorEl.textContent = 'Пароль должен содержать минимум 6 символов';
         errorEl.classList.add('show');
         return;
     }
@@ -142,16 +198,29 @@ async function handleRegister() {
             token = data.data.token;
             currentUser = data.data.user;
             localStorage.setItem('token', token);
-            showMainScreen();
-            loadDashboard();
+            
+            document.getElementById('register-username').value = '';
+            document.getElementById('register-email').value = '';
+            document.getElementById('register-password').value = '';
             errorEl.classList.remove('show');
+            
+            showNotification('success', 'Регистрация успешна', `Добро пожаловать, ${currentUser.username}! Вы успешно зарегистрированы.`);
+            
+            setTimeout(() => {
+                showMainScreen();
+                loadDashboard();
+            }, 500);
         } else {
-            errorEl.textContent = data.error || 'Ошибка регистрации';
+            const errorMsg = data.error || 'Ошибка регистрации';
+            showNotification('error', 'Ошибка регистрации', errorMsg);
+            errorEl.textContent = errorMsg;
             errorEl.classList.add('show');
         }
     } catch (error) {
         console.error('Register error:', error);
-        errorEl.textContent = 'Ошибка соединения';
+        const errorMsg = 'Ошибка соединения с сервером';
+        showNotification('error', 'Ошибка', errorMsg);
+        errorEl.textContent = errorMsg;
         errorEl.classList.add('show');
     }
 }
@@ -160,8 +229,11 @@ function handleLogout() {
     token = null;
     currentUser = null;
     localStorage.removeItem('token');
-    document.getElementById('auth-screen').classList.add('active');
-    document.getElementById('main-screen').classList.remove('active');
+    showNotification('info', 'Выход', 'Вы успешно вышли из системы');
+    setTimeout(() => {
+        document.getElementById('auth-screen').classList.add('active');
+        document.getElementById('main-screen').classList.remove('active');
+    }, 500);
 }
 
 function showMainScreen() {
@@ -325,6 +397,11 @@ async function addCategory() {
     const name = document.getElementById('category-name').value;
     const type = document.getElementById('category-type').value;
 
+    if (!name || !name.trim()) {
+        showNotification('error', 'Ошибка', 'Введите название категории');
+        return;
+    }
+
     try {
         const response = await fetch(`${API_URL}/categories`, {
             method: 'POST',
@@ -332,19 +409,20 @@ async function addCategory() {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ name, type })
+            body: JSON.stringify({ name: name.trim(), type })
         });
 
         const data = await response.json();
         if (response.ok) {
             closeModal('add-category-modal');
             document.getElementById('category-name').value = '';
+            showNotification('success', 'Успешно', `Категория "${name}" добавлена`);
             loadCategories();
         } else {
-            alert(data.error || 'Ошибка создания категории');
+            showNotification('error', 'Ошибка', data.error || 'Ошибка создания категории');
         }
     } catch (error) {
-        alert('Ошибка соединения');
+        showNotification('error', 'Ошибка', 'Ошибка соединения');
     }
 }
 
@@ -354,6 +432,16 @@ async function addTransaction() {
     const category = document.getElementById('transaction-category').value;
     const description = document.getElementById('transaction-description').value;
     const date = document.getElementById('transaction-date').value;
+
+    if (!amount || amount <= 0) {
+        showNotification('error', 'Ошибка', 'Введите корректную сумму');
+        return;
+    }
+
+    if (!category) {
+        showNotification('error', 'Ошибка', 'Выберите категорию');
+        return;
+    }
 
     try {
         const response = await fetch(`${API_URL}/transactions`, {
@@ -370,12 +458,13 @@ async function addTransaction() {
             closeModal('add-transaction-modal');
             document.getElementById('transaction-amount').value = '';
             document.getElementById('transaction-description').value = '';
+            showNotification('success', 'Успешно', `Транзакция на ${formatCurrency(amount)} добавлена`);
             loadDashboard();
         } else {
-            alert(data.error || 'Ошибка создания транзакции');
+            showNotification('error', 'Ошибка', data.error || 'Ошибка создания транзакции');
         }
     } catch (error) {
-        alert('Ошибка соединения');
+        showNotification('error', 'Ошибка', 'Ошибка соединения');
     }
 }
 
