@@ -24,18 +24,30 @@ function showNotification(type, title, message, duration = 5000) {
             <div class="toast-title">${title}</div>
             <div class="toast-message">${message}</div>
         </div>
-        <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+        <button class="toast-close">&times;</button>
     `;
 
-    container.appendChild(toast);
-
-    setTimeout(() => {
+    const closeBtn = toast.querySelector('.toast-close');
+    closeBtn.addEventListener('click', () => {
         toast.classList.add('hiding');
         setTimeout(() => {
             if (toast.parentElement) {
                 toast.remove();
             }
         }, 300);
+    });
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.classList.add('hiding');
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 300);
+        }
     }, duration);
 }
 
