@@ -13,23 +13,39 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function setupEventListeners() {
-    document.getElementById('login-btn').addEventListener('click', handleLogin);
-    document.getElementById('register-btn').addEventListener('click', handleRegister);
-    document.getElementById('logout-btn').addEventListener('click', handleLogout);
-    document.getElementById('add-category-btn').addEventListener('click', showAddCategoryModal);
-    document.getElementById('add-transaction-btn').addEventListener('click', showAddTransactionModal);
-    document.getElementById('close-category-modal').addEventListener('click', () => closeModal('add-category-modal'));
-    document.getElementById('close-transaction-modal').addEventListener('click', () => closeModal('add-transaction-modal'));
-    document.getElementById('submit-category-btn').addEventListener('click', addCategory);
-    document.getElementById('submit-transaction-btn').addEventListener('click', addTransaction);
+    const loginBtn = document.getElementById('login-btn');
+    const registerBtn = document.getElementById('register-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const addCategoryBtn = document.getElementById('add-category-btn');
+    const addTransactionBtn = document.getElementById('add-transaction-btn');
+    const closeCategoryModal = document.getElementById('close-category-modal');
+    const closeTransactionModal = document.getElementById('close-transaction-modal');
+    const submitCategoryBtn = document.getElementById('submit-category-btn');
+    const submitTransactionBtn = document.getElementById('submit-transaction-btn');
+    const loginPassword = document.getElementById('login-password');
+    const registerPassword = document.getElementById('register-password');
     
-    document.getElementById('login-password').addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') handleLogin();
-    });
+    if (loginBtn) loginBtn.addEventListener('click', handleLogin);
+    if (registerBtn) registerBtn.addEventListener('click', handleRegister);
+    if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+    if (addCategoryBtn) addCategoryBtn.addEventListener('click', showAddCategoryModal);
+    if (addTransactionBtn) addTransactionBtn.addEventListener('click', showAddTransactionModal);
+    if (closeCategoryModal) closeCategoryModal.addEventListener('click', () => closeModal('add-category-modal'));
+    if (closeTransactionModal) closeTransactionModal.addEventListener('click', () => closeModal('add-transaction-modal'));
+    if (submitCategoryBtn) submitCategoryBtn.addEventListener('click', addCategory);
+    if (submitTransactionBtn) submitTransactionBtn.addEventListener('click', addTransaction);
     
-    document.getElementById('register-password').addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') handleRegister();
-    });
+    if (loginPassword) {
+        loginPassword.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+    }
+    
+    if (registerPassword) {
+        registerPassword.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleRegister();
+        });
+    }
 }
 
 function setupAuthTabs() {
