@@ -133,8 +133,10 @@ async function handleLogin() {
 
     if (!email || !password) {
         showNotification('error', 'Ошибка', 'Заполните все поля');
-        errorEl.textContent = 'Заполните все поля';
-        errorEl.classList.add('show');
+        if (errorEl) {
+            errorEl.textContent = 'Заполните все поля';
+            errorEl.classList.add('show');
+        }
         return;
     }
 
@@ -152,28 +154,37 @@ async function handleLogin() {
             currentUser = data.data.user;
             localStorage.setItem('token', token);
             
-            document.getElementById('login-email').value = '';
-            document.getElementById('login-password').value = '';
-            errorEl.classList.remove('show');
+            const emailInput = document.getElementById('login-email');
+            const passwordInput = document.getElementById('login-password');
+            if (emailInput) emailInput.value = '';
+            if (passwordInput) passwordInput.value = '';
+            if (errorEl) errorEl.classList.remove('show');
             
             showNotification('success', 'Успешный вход', `Добро пожаловать, ${currentUser.username}!`);
             
             setTimeout(() => {
                 showMainScreen();
-                loadDashboard();
+                loadDashboard().catch(err => {
+                    console.error('Failed to load dashboard:', err);
+                    showNotification('error', 'Ошибка', 'Не удалось загрузить данные');
+                });
             }, 500);
         } else {
             const errorMsg = data.error || 'Ошибка входа';
             showNotification('error', 'Ошибка входа', errorMsg);
-            errorEl.textContent = errorMsg;
-            errorEl.classList.add('show');
+            if (errorEl) {
+                errorEl.textContent = errorMsg;
+                errorEl.classList.add('show');
+            }
         }
     } catch (error) {
         console.error('Login error:', error);
         const errorMsg = 'Ошибка соединения с сервером';
         showNotification('error', 'Ошибка', errorMsg);
-        errorEl.textContent = errorMsg;
-        errorEl.classList.add('show');
+        if (errorEl) {
+            errorEl.textContent = errorMsg;
+            errorEl.classList.add('show');
+        }
     }
 }
 
@@ -185,15 +196,19 @@ async function handleRegister() {
 
     if (!username || !email || !password) {
         showNotification('error', 'Ошибка', 'Заполните все поля');
-        errorEl.textContent = 'Заполните все поля';
-        errorEl.classList.add('show');
+        if (errorEl) {
+            errorEl.textContent = 'Заполните все поля';
+            errorEl.classList.add('show');
+        }
         return;
     }
 
     if (password.length < 6) {
         showNotification('error', 'Ошибка', 'Пароль должен содержать минимум 6 символов');
-        errorEl.textContent = 'Пароль должен содержать минимум 6 символов';
-        errorEl.classList.add('show');
+        if (errorEl) {
+            errorEl.textContent = 'Пароль должен содержать минимум 6 символов';
+            errorEl.classList.add('show');
+        }
         return;
     }
 
@@ -211,29 +226,39 @@ async function handleRegister() {
             currentUser = data.data.user;
             localStorage.setItem('token', token);
             
-            document.getElementById('register-username').value = '';
-            document.getElementById('register-email').value = '';
-            document.getElementById('register-password').value = '';
-            errorEl.classList.remove('show');
+            const usernameInput = document.getElementById('register-username');
+            const emailInput = document.getElementById('register-email');
+            const passwordInput = document.getElementById('register-password');
+            if (usernameInput) usernameInput.value = '';
+            if (emailInput) emailInput.value = '';
+            if (passwordInput) passwordInput.value = '';
+            if (errorEl) errorEl.classList.remove('show');
             
             showNotification('success', 'Регистрация успешна', `Добро пожаловать, ${currentUser.username}! Вы успешно зарегистрированы.`);
             
             setTimeout(() => {
                 showMainScreen();
-                loadDashboard();
+                loadDashboard().catch(err => {
+                    console.error('Failed to load dashboard:', err);
+                    showNotification('error', 'Ошибка', 'Не удалось загрузить данные');
+                });
             }, 500);
         } else {
             const errorMsg = data.error || 'Ошибка регистрации';
             showNotification('error', 'Ошибка регистрации', errorMsg);
-            errorEl.textContent = errorMsg;
-            errorEl.classList.add('show');
+            if (errorEl) {
+                errorEl.textContent = errorMsg;
+                errorEl.classList.add('show');
+            }
         }
     } catch (error) {
         console.error('Register error:', error);
         const errorMsg = 'Ошибка соединения с сервером';
         showNotification('error', 'Ошибка', errorMsg);
-        errorEl.textContent = errorMsg;
-        errorEl.classList.add('show');
+        if (errorEl) {
+            errorEl.textContent = errorMsg;
+            errorEl.classList.add('show');
+        }
     }
 }
 
@@ -249,9 +274,30 @@ function handleLogout() {
 }
 
 function showMainScreen() {
-    document.getElementById('auth-screen').classList.remove('active');
-    document.getElementById('main-screen').classList.add('active');
-    document.getElementById('username-display').textContent = currentUser.username;
+    try {
+        const authScreen = document.getElementById('auth-screen');
+        const mainScreen = document.getElementById('main-screen');
+        const usernameDisplay = document.getElementById('username-display');
+        
+        if (!authScreen || !mainScreen) {
+            console.error('Screen elements not found', { authScreen: !!authScreen, mainScreen: !!mainScreen });
+            return;
+        }
+        
+        console.log('Switching to main screen', { currentUser });
+        
+        authScreen.classList.remove('active');
+        mainScreen.classList.add('active');
+        
+        if (usernameDisplay && currentUser) {
+            usernameDisplay.textContent = currentUser.username;
+        }
+        
+        console.log('Main screen should be visible now');
+    } catch (error) {
+        console.error('Error showing main screen:', error);
+        showNotification('error', 'Ошибка', 'Не удалось переключить экран');
+    }
 }
 
 async function loadDashboard() {
