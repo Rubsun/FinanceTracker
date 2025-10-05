@@ -44,6 +44,10 @@ body {
 }
 
 #auth-screen {
+    display: none;
+}
+
+#auth-screen.active {
     display: flex;
     align-items: center;
     justify-content: center;
