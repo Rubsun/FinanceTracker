@@ -35,6 +35,14 @@ body {
     display: block;
 }
 
+#auth-screen.active {
+    display: flex;
+}
+
+#main-screen.active {
+    display: block;
+}
+
 #auth-screen {
     display: flex;
     align-items: center;
