@@ -280,11 +280,9 @@ function showMainScreen() {
         const usernameDisplay = document.getElementById('username-display');
         
         if (!authScreen || !mainScreen) {
-            console.error('Screen elements not found', { authScreen: !!authScreen, mainScreen: !!mainScreen });
+            console.error('Screen elements not found');
             return;
         }
-        
-        console.log('Switching to main screen', { currentUser });
         
         authScreen.classList.remove('active');
         mainScreen.classList.add('active');
@@ -292,8 +290,6 @@ function showMainScreen() {
         if (usernameDisplay && currentUser) {
             usernameDisplay.textContent = currentUser.username;
         }
-        
-        console.log('Main screen should be visible now');
     } catch (error) {
         console.error('Error showing main screen:', error);
         showNotification('error', 'Ошибка', 'Не удалось переключить экран');
