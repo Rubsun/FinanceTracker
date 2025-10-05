@@ -29,8 +29,24 @@ app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/transactions', transactionRoutes);
 
+app.get('/', (req, res) => {
+    res.sendFile('index.html', { root: 'public' });
+});
+
+app.get('/login.html', (req, res) => {
+    res.sendFile('login.html', { root: 'public' });
+});
+
+app.get('/register.html', (req, res) => {
+    res.sendFile('register.html', { root: 'public' });
+});
+
+app.get('/dashboard.html', (req, res) => {
+    res.sendFile('dashboard.html', { root: 'public' });
+});
+
 app.get('/health', (req, res) => {
-  res.json({ status: 'OK', timestamp: new Date().toISOString() });
+    res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
 app.use(errorHandler);

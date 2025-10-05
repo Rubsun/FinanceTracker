@@ -27,27 +27,7 @@ body {
     color: var(--text-primary);
 }
 
-.screen {
-    display: none;
-}
-
-.screen.active {
-    display: block;
-}
-
-#auth-screen.active {
-    display: flex;
-}
-
-#main-screen.active {
-    display: block;
-}
-
-#auth-screen {
-    display: none;
-}
-
-#auth-screen.active {
+.auth-page {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -80,51 +60,62 @@ body {
     font-size: 14px;
 }
 
-.auth-tabs {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 30px;
-    border-bottom: 2px solid var(--border-color);
-}
-
-.tab-btn {
-    flex: 1;
-    padding: 12px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 16px;
-    color: var(--text-secondary);
-    border-bottom: 2px solid transparent;
-    transition: all 0.3s;
-}
-
-.tab-btn.active {
-    color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
-}
-
 .auth-form {
-    display: none;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.auth-form.active {
     display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.auth-form input {
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.form-group input,
+.form-group select {
     padding: 12px 16px;
     border: 2px solid var(--border-color);
     border-radius: 10px;
     font-size: 16px;
     transition: all 0.3s;
+    font-family: inherit;
 }
 
-.auth-form input:focus {
+.form-group input:focus,
+.form-group select:focus {
     outline: none;
     border-color: var(--primary-color);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.auth-footer p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
 }
 
 .header {
@@ -455,11 +446,29 @@ body {
     color: var(--text-primary);
 }
 
+.modal-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.modal-content .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-content .form-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
 .modal-content input,
 .modal-content select {
     width: 100%;
     padding: 12px 16px;
-    margin-bottom: 15px;
+    margin-bottom: 0;
     border: 2px solid var(--border-color);
     border-radius: 10px;
     font-size: 16px;

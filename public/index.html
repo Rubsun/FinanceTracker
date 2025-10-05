@@ -3,134 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Finance Tracker</title>
-    <link rel="stylesheet" href="/styles.css">
+    <title>Finance Tracker</title>
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-    <div id="app">
-        <div id="auth-screen" class="screen active">
-            <div class="auth-container">
-                <div class="auth-header">
-                    <h1>💰 Finance Tracker</h1>
-                    <p>Управляйте своими финансами</p>
-                </div>
-                <div class="auth-tabs">
-                    <button class="tab-btn active" data-tab="login">Вход</button>
-                    <button class="tab-btn" data-tab="register">Регистрация</button>
-                </div>
-                <div id="login-form" class="auth-form active">
-                    <input type="email" id="login-email" placeholder="Email" required>
-                    <input type="password" id="login-password" placeholder="Пароль" required>
-                    <button type="button" id="login-btn" class="btn btn-primary">Войти</button>
-                    <div id="auth-error" class="error-message"></div>
-                </div>
-                <div id="register-form" class="auth-form">
-                    <input type="text" id="register-username" placeholder="Имя пользователя" required>
-                    <input type="email" id="register-email" placeholder="Email" required>
-                    <input type="password" id="register-password" placeholder="Пароль" required>
-                    <button type="button" id="register-btn" class="btn btn-primary">Зарегистрироваться</button>
-                    <div id="register-error" class="error-message"></div>
-                </div>
-            </div>
-        </div>
-
-        <div id="main-screen" class="screen">
-            <header class="header">
-                <div class="header-content">
-                    <h2>💰 Finance Tracker</h2>
-                    <div class="user-info">
-                        <span id="username-display"></span>
-                        <button type="button" id="logout-btn" class="btn btn-secondary">Выйти</button>
-                    </div>
-                </div>
-            </header>
-
-            <div class="dashboard">
-                <div class="stats-cards">
-                    <div class="stat-card income">
-                        <div class="stat-icon">📈</div>
-                        <div class="stat-info">
-                            <h3>Доходы</h3>
-                            <p id="total-income">0 ₽</p>
-                        </div>
-                    </div>
-                    <div class="stat-card expense">
-                        <div class="stat-icon">📉</div>
-                        <div class="stat-info">
-                            <h3>Расходы</h3>
-                            <p id="total-expense">0 ₽</p>
-                        </div>
-                    </div>
-                    <div class="stat-card balance">
-                        <div class="stat-icon">💵</div>
-                        <div class="stat-info">
-                            <h3>Баланс</h3>
-                            <p id="total-balance">0 ₽</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="main-content">
-                    <div class="sidebar">
-                        <div class="section">
-                            <h3>Категории</h3>
-                            <div class="category-filters">
-                                <button class="filter-btn active" data-type="">Все</button>
-                                <button class="filter-btn" data-type="income">Доходы</button>
-                                <button class="filter-btn" data-type="expense">Расходы</button>
-                            </div>
-                            <div id="categories-list" class="categories-list"></div>
-                            <button type="button" id="add-category-btn" class="btn btn-small">+ Добавить категорию</button>
-                        </div>
-                    </div>
-
-                    <div class="content-area">
-                        <div class="content-header">
-                            <h3>Транзакции</h3>
-                            <button type="button" id="add-transaction-btn" class="btn btn-primary">+ Добавить транзакцию</button>
-                        </div>
-                        <div id="transactions-list" class="transactions-list"></div>
-                        <div id="pagination" class="pagination"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="add-category-modal" class="modal">
-            <div class="modal-content">
-                <span class="close" id="close-category-modal">&times;</span>
-                <h3>Добавить категорию</h3>
-                <input type="text" id="category-name" placeholder="Название категории">
-                <select id="category-type">
-                    <option value="expense">Расход</option>
-                    <option value="income">Доход</option>
-                </select>
-                <button type="button" id="submit-category-btn" class="btn btn-primary">Добавить</button>
-            </div>
-        </div>
-
-        <div id="add-transaction-modal" class="modal">
-            <div class="modal-content">
-                <span class="close" id="close-transaction-modal">&times;</span>
-                <h3>Добавить транзакцию</h3>
-                <input type="number" id="transaction-amount" placeholder="Сумма" step="0.01">
-                <select id="transaction-type">
-                    <option value="expense">Расход</option>
-                    <option value="income">Доход</option>
-                </select>
-                <select id="transaction-category">
-                    <option value="">Выберите категорию</option>
-                </select>
-                <input type="text" id="transaction-description" placeholder="Описание">
-                <input type="date" id="transaction-date">
-                <button type="button" id="submit-transaction-btn" class="btn btn-primary">Добавить</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="toast-container" class="toast-container"></div>
-
-    <script src="/app.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (token) {
+            window.location.href = '/dashboard.html';
+        } else {
+            window.location.href = '/login.html';
+        }
+    </script>
 </body>
 </html>
-

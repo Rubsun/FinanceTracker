@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная - Finance Tracker</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="header-content">
+                <h2>💰 Finance Tracker</h2>
+                <div class="user-info">
+                    <span id="username-display"></span>
+                    <button type="button" id="logout-btn" class="btn btn-secondary">Выйти</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="stats-cards">
+                <div class="stat-card income">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-info">
+                        <h3>Доходы</h3>
+                        <p id="total-income">0 ₽</p>
+                    </div>
+                </div>
+                <div class="stat-card expense">
+                    <div class="stat-icon">📉</div>
+                    <div class="stat-info">
+                        <h3>Расходы</h3>
+                        <p id="total-expense">0 ₽</p>
+                    </div>
+                </div>
+                <div class="stat-card balance">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-info">
+                        <h3>Баланс</h3>
+                        <p id="total-balance">0 ₽</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="sidebar">
+                    <div class="section">
+                        <h3>Категории</h3>
+                        <div class="category-filters">
+                            <button type="button" class="filter-btn active" data-type="">Все</button>
+                            <button type="button" class="filter-btn" data-type="income">Доходы</button>
+                            <button type="button" class="filter-btn" data-type="expense">Расходы</button>
+                        </div>
+                        <div id="categories-list" class="categories-list"></div>
+                        <button type="button" id="add-category-btn" class="btn btn-small">+ Добавить категорию</button>
+                    </div>
+                </div>
+
+                <div class="content-area">
+                    <div class="content-header">
+                        <h3>Транзакции</h3>
+                        <button type="button" id="add-transaction-btn" class="btn btn-primary">+ Добавить транзакцию</button>
+                    </div>
+                    <div id="transactions-list" class="transactions-list"></div>
+                    <div id="pagination" class="pagination"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="add-category-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-category-modal">&times;</span>
+                <h3>Добавить категорию</h3>
+                <form id="category-form">
+                    <div class="form-group">
+                        <label for="category-name">Название категории</label>
+                        <input type="text" id="category-name" placeholder="Название категории" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category-type">Тип</label>
+                        <select id="category-type" required>
+                            <option value="expense">Расход</option>
+                            <option value="income">Доход</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="add-transaction-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" id="close-transaction-modal">&times;</span>
+                <h3>Добавить транзакцию</h3>
+                <form id="transaction-form">
+                    <div class="form-group">
+                        <label for="transaction-amount">Сумма</label>
+                        <input type="number" id="transaction-amount" placeholder="Сумма" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-type">Тип</label>
+                        <select id="transaction-type" required>
+                            <option value="expense">Расход</option>
+                            <option value="income">Доход</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-category">Категория</label>
+                        <select id="transaction-category" required>
+                            <option value="">Выберите категорию</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-description">Описание</label>
+                        <input type="text" id="transaction-description" placeholder="Описание">
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-date">Дата</label>
+                        <input type="date" id="transaction-date" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>
+
