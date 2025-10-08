@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const path = require('path');
 const helmet = require('helmet');
 const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
@@ -21,7 +22,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(express.static('public', { index: false }));
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
@@ -34,15 +35,15 @@ app.get('/', (req, res) => {
 });
 
 app.get('/login.html', (req, res) => {
-    res.sendFile('login.html', { root: 'public' });
+    res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
 app.get('/register.html', (req, res) => {
-    res.sendFile('register.html', { root: 'public' });
+    res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
 app.get('/dashboard.html', (req, res) => {
-    res.sendFile('dashboard.html', { root: 'public' });
+    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
 app.get('/health', (req, res) => {
