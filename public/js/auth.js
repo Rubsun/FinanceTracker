@@ -39,9 +39,10 @@ async function handleLogin(e) {
         if (response.ok) {
             localStorage.setItem('token', data.data.token);
             showNotification('success', 'Успешный вход', `Добро пожаловать, ${data.data.user.username}!`);
+            
             setTimeout(() => {
-                window.location.href = '/dashboard.html';
-            }, 500);
+                window.location.replace('/dashboard.html');
+            }, 800);
         } else {
             const errorMsg = data.error || 'Ошибка входа';
             showNotification('error', 'Ошибка входа', errorMsg);
@@ -51,6 +52,7 @@ async function handleLogin(e) {
             }
         }
     } catch (error) {
+        console.error('Login error:', error);
         const errorMsg = 'Ошибка соединения с сервером';
         showNotification('error', 'Ошибка', errorMsg);
         if (errorEl) {
@@ -92,9 +94,10 @@ async function handleRegister(e) {
         if (response.ok) {
             localStorage.setItem('token', data.data.token);
             showNotification('success', 'Регистрация успешна', `Добро пожаловать, ${data.data.user.username}!`);
+            
             setTimeout(() => {
-                window.location.href = '/dashboard.html';
-            }, 500);
+                window.location.replace('/dashboard.html');
+            }, 800);
         } else {
             const errorMsg = data.error || 'Ошибка регистрации';
             showNotification('error', 'Ошибка регистрации', errorMsg);
@@ -104,6 +107,7 @@ async function handleRegister(e) {
             }
         }
     } catch (error) {
+        console.error('Register error:', error);
         const errorMsg = 'Ошибка соединения с сервером';
         showNotification('error', 'Ошибка', errorMsg);
         if (errorEl) {
