@@ -70,7 +70,7 @@ function formatDate(dateString) {
 function checkAuth() {
     const token = localStorage.getItem('token');
     if (!token) {
-        window.location.href = '/login.html';
+        window.location.href = '/login';
         return false;
     }
     return true;
@@ -78,6 +78,6 @@ function checkAuth() {
 
 function logout() {
     localStorage.removeItem('token');
-    window.location.href = '/login.html';
+    window.location.href = '/login';
 }
 

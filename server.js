@@ -31,19 +31,31 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/transactions', transactionRoutes);
 
 app.get('/', (req, res) => {
-    res.redirect('/login.html');
+    res.redirect('/login');
 });
 
-app.get('/login.html', (req, res) => {
+app.get('/login', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
-app.get('/register.html', (req, res) => {
+app.get('/register', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
-app.get('/dashboard.html', (req, res) => {
+app.get('/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+app.get('/login.html', (req, res) => {
+    res.redirect('/login');
+});
+
+app.get('/register.html', (req, res) => {
+    res.redirect('/register');
+});
+
+app.get('/dashboard.html', (req, res) => {
+    res.redirect('/dashboard');
 });
 
 app.get('/health', (req, res) => {

@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const token = localStorage.getItem('token');
     if (token) {
-        window.location.replace('/dashboard.html');
+        window.location.replace('/dashboard');
         return;
     }
 
@@ -41,7 +41,7 @@ async function handleLogin(e) {
             showNotification('success', 'Успешный вход', `Добро пожаловать, ${data.data.user.username}!`);
             
             setTimeout(() => {
-                window.location.replace('/dashboard.html');
+                window.location.replace('/dashboard');
             }, 800);
         } else {
             const errorMsg = data.error || 'Ошибка входа';
@@ -96,7 +96,7 @@ async function handleRegister(e) {
             showNotification('success', 'Регистрация успешна', `Добро пожаловать, ${data.data.user.username}!`);
             
             setTimeout(() => {
-                window.location.replace('/dashboard.html');
+                window.location.replace('/dashboard');
             }, 800);
         } else {
             const errorMsg = data.error || 'Ошибка регистрации';
