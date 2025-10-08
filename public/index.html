@@ -4,16 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finance Tracker</title>
-    <link rel="stylesheet" href="/css/styles.css">
+    <meta http-equiv="refresh" content="0; url=/login.html">
 </head>
 <body>
+    <p>Перенаправление...</p>
     <script>
-        const token = localStorage.getItem('token');
-        if (token) {
-            window.location.href = '/dashboard.html';
-        } else {
-            window.location.href = '/login.html';
-        }
+        window.location.replace('/login.html');
     </script>
 </body>
 </html>
+

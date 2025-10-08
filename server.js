@@ -30,7 +30,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/transactions', transactionRoutes);
 
 app.get('/', (req, res) => {
-    res.sendFile('index.html', { root: 'public' });
+    res.redirect('/login.html');
 });
 
 app.get('/login.html', (req, res) => {
