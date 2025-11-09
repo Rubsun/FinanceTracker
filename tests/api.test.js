@@ -207,7 +207,6 @@ describe('🔐 Authentication API', () => {
 
 describe('📁 Categories API', () => {
   beforeEach(async () => {
-    await Category.deleteMany({});
   });
 
   describe('POST /api/categories', () => {
@@ -367,6 +366,13 @@ describe('💰 Transactions API', () => {
 
   describe('POST /api/transactions', () => {
     it('должен создать новую транзакцию', async () => {
+      const uniqueName = `Food-${Date.now()}-${Math.random()}`;
+      const categoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueName, type: 'expense' });
+      const categoryId = categoryResponse.body.data._id;
+
       const response = await request(app)
         .post('/api/transactions')
         .set('Authorization', `Bearer ${authToken}`)
@@ -374,7 +380,7 @@ describe('💰 Transactions API', () => {
           amount: 100.50,
           type: 'expense',
           description: 'Grocery shopping',
-          category: testCategoryId,
+          category: categoryId,
         });
 
       expect(response.statusCode).toBe(201);
@@ -400,13 +406,20 @@ describe('💰 Transactions API', () => {
     });
 
     it('не должен создать транзакцию с несовпадающим типом категории', async () => {
+      const uniqueName = `Food-${Date.now()}-${Math.random()}`;
+      const categoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueName, type: 'expense' });
+      const categoryId = categoryResponse.body.data._id;
+
       const response = await request(app)
         .post('/api/transactions')
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           amount: 100.50,
           type: 'income',
-          category: testCategoryId,
+          category: categoryId,
         });
 
       expect(response.statusCode).toBe(400);
@@ -416,13 +429,27 @@ describe('💰 Transactions API', () => {
 
   describe('GET /api/transactions', () => {
     beforeEach(async () => {
+      const uniqueIncomeName = `Salary-${Date.now()}-${Math.random()}`;
+      const uniqueExpenseName = `Food-${Date.now()}-${Math.random()}`;
+      const incomeCategoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueIncomeName, type: 'income' });
+      const incomeCategoryId = incomeCategoryResponse.body.data._id;
+
+      const expenseCategoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueExpenseName, type: 'expense' });
+      const expenseCategoryId = expenseCategoryResponse.body.data._id;
+
       await request(app)
         .post('/api/transactions')
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           amount: 1000,
           type: 'income',
-          category: testIncomeCategoryId,
+          category: incomeCategoryId,
         });
 
       await request(app)
@@ -431,7 +458,7 @@ describe('💰 Transactions API', () => {
         .send({
           amount: 200,
           type: 'expense',
-          category: testCategoryId,
+          category: expenseCategoryId,
         });
     });
 
@@ -470,13 +497,27 @@ describe('💰 Transactions API', () => {
 
   describe('GET /api/transactions/stats/summary', () => {
     beforeEach(async () => {
+      const uniqueIncomeName = `Salary-${Date.now()}-${Math.random()}`;
+      const uniqueExpenseName = `Food-${Date.now()}-${Math.random()}`;
+      const incomeCategoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueIncomeName, type: 'income' });
+      const incomeCategoryId = incomeCategoryResponse.body.data._id;
+
+      const expenseCategoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueExpenseName, type: 'expense' });
+      const expenseCategoryId = expenseCategoryResponse.body.data._id;
+
       await request(app)
         .post('/api/transactions')
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           amount: 1000,
           type: 'income',
-          category: testIncomeCategoryId,
+          category: incomeCategoryId,
         });
 
       await request(app)
@@ -485,7 +526,7 @@ describe('💰 Transactions API', () => {
         .send({
           amount: 200,
           type: 'expense',
-          category: testCategoryId,
+          category: expenseCategoryId,
         });
 
       await request(app)
@@ -494,7 +535,7 @@ describe('💰 Transactions API', () => {
         .send({
           amount: 150,
           type: 'expense',
-          category: testCategoryId,
+          category: expenseCategoryId,
         });
     });
 
@@ -516,13 +557,20 @@ describe('💰 Transactions API', () => {
     let transactionId;
 
     beforeEach(async () => {
+      const uniqueName = `Food-${Date.now()}-${Math.random()}`;
+      const categoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueName, type: 'expense' });
+      const categoryId = categoryResponse.body.data._id;
+
       const response = await request(app)
         .post('/api/transactions')
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           amount: 500,
           type: 'expense',
-          category: testCategoryId,
+          category: categoryId,
           description: 'Test transaction',
         });
       transactionId = response.body.data._id;
@@ -544,13 +592,20 @@ describe('💰 Transactions API', () => {
     let transactionId;
 
     beforeEach(async () => {
+      const uniqueName = `Food-${Date.now()}-${Math.random()}`;
+      const categoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueName, type: 'expense' });
+      const categoryId = categoryResponse.body.data._id;
+
       const response = await request(app)
         .post('/api/transactions')
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           amount: 100,
           type: 'expense',
-          category: testCategoryId,
+          category: categoryId,
         });
       transactionId = response.body.data._id;
     });
@@ -571,14 +626,23 @@ describe('💰 Transactions API', () => {
     let transactionId;
 
     beforeEach(async () => {
+      const uniqueName = `Food-${Date.now()}-${Math.random()}`;
+      const categoryResponse = await request(app)
+        .post('/api/categories')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ name: uniqueName, type: 'expense' });
+      
+      const categoryId = categoryResponse.body.data._id;
+
       const response = await request(app)
         .post('/api/transactions')
         .set('Authorization', `Bearer ${authToken}`)
         .send({
           amount: 100,
           type: 'expense',
-          category: testCategoryId,
+          category: categoryId,
         });
+      
       transactionId = response.body.data._id;
     });
 
