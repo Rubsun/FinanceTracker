@@ -1,6 +1,36 @@
 const Category = require('../models/Category');
 const { z } = require('zod');
 
+/**
+ * @swagger
+ * /api/categories:
+ *   get:
+ *     summary: Получить все категории пользователя
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: type
+ *         schema:
+ *           type: string
+ *           enum: [income, expense]
+ *         description: Фильтр по типу категории
+ *     responses:
+ *       200:
+ *         description: Список категорий
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ */
 const getCategories = async (req, res, next) => {
   try {
     const { type } = req.query;
@@ -18,6 +48,39 @@ const getCategories = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/categories:
+ *   post:
+ *     summary: Создать новую категорию
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - type
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 50
+ *                 example: Food
+ *               type:
+ *                 type: string
+ *                 enum: [income, expense]
+ *                 example: expense
+ *     responses:
+ *       201:
+ *         description: Категория успешно создана
+ *       400:
+ *         description: Ошибка валидации
+ */
 const createCategory = async (req, res, next) => {
   try {
     const { name, type } = req.body;
@@ -37,6 +100,26 @@ const createCategory = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/categories/{id}:
+ *   get:
+ *     summary: Получить категорию по ID
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Данные категории
+ *       404:
+ *         description: Категория не найдена
+ */
 const getCategory = async (req, res, next) => {
   try {
     const category = await Category.findOne({
@@ -60,6 +143,38 @@ const getCategory = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/categories/{id}:
+ *   put:
+ *     summary: Обновить категорию
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               type:
+ *                 type: string
+ *                 enum: [income, expense]
+ *     responses:
+ *       200:
+ *         description: Категория успешно обновлена
+ *       404:
+ *         description: Категория не найдена
+ */
 const updateCategory = async (req, res, next) => {
   try {
     const category = await Category.findOneAndUpdate(
@@ -84,6 +199,26 @@ const updateCategory = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/categories/{id}:
+ *   delete:
+ *     summary: Удалить категорию
+ *     tags: [Categories]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Категория успешно удалена
+ *       404:
+ *         description: Категория не найдена
+ */
 const deleteCategory = async (req, res, next) => {
   try {
     const category = await Category.findOneAndDelete({
@@ -147,4 +282,3 @@ module.exports = {
   getCategorySchema,
   deleteCategorySchema,
 };
-

@@ -2,6 +2,48 @@ const Transaction = require('../models/Transaction');
 const Category = require('../models/Category');
 const { z } = require('zod');
 
+/**
+ * @swagger
+ * /api/transactions:
+ *   get:
+ *     summary: Получить все транзакции пользователя
+ *     tags: [Transactions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: type
+ *         schema:
+ *           type: string
+ *           enum: [income, expense]
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *     responses:
+ *       200:
+ *         description: Список транзакций
+ */
 const getTransactions = async (req, res, next) => {
   try {
     const { type, category, startDate, endDate, page = 1, limit = 10 } = req.query;
@@ -40,6 +82,51 @@ const getTransactions = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/transactions:
+ *   post:
+ *     summary: Создать новую транзакцию
+ *     tags: [Transactions]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - amount
+ *               - type
+ *               - category
+ *             properties:
+ *               amount:
+ *                 type: number
+ *                 minimum: 0.01
+ *                 example: 100.50
+ *               type:
+ *                 type: string
+ *                 enum: [income, expense]
+ *                 example: expense
+ *               description:
+ *                 type: string
+ *                 maxLength: 200
+ *                 example: Grocery shopping
+ *               category:
+ *                 type: string
+ *                 format: objectId
+ *               date:
+ *                 type: string
+ *                 format: date
+ *     responses:
+ *       201:
+ *         description: Транзакция успешно создана
+ *       400:
+ *         description: Ошибка валидации
+ *       404:
+ *         description: Категория не найдена
+ */
 const createTransaction = async (req, res, next) => {
   try {
     const { amount, type, description, category, date } = req.body;
@@ -83,6 +170,26 @@ const createTransaction = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/transactions/{id}:
+ *   get:
+ *     summary: Получить транзакцию по ID
+ *     tags: [Transactions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Данные транзакции
+ *       404:
+ *         description: Транзакция не найдена
+ */
 const getTransaction = async (req, res, next) => {
   try {
     const transaction = await Transaction.findOne({
@@ -106,6 +213,45 @@ const getTransaction = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/transactions/{id}:
+ *   put:
+ *     summary: Обновить транзакцию
+ *     tags: [Transactions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               amount:
+ *                 type: number
+ *               type:
+ *                 type: string
+ *                 enum: [income, expense]
+ *               description:
+ *                 type: string
+ *               category:
+ *                 type: string
+ *               date:
+ *                 type: string
+ *                 format: date
+ *     responses:
+ *       200:
+ *         description: Транзакция успешно обновлена
+ *       404:
+ *         description: Транзакция не найдена
+ */
 const updateTransaction = async (req, res, next) => {
   try {
     const { category, type } = req.body;
@@ -154,6 +300,26 @@ const updateTransaction = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/transactions/{id}:
+ *   delete:
+ *     summary: Удалить транзакцию
+ *     tags: [Transactions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Транзакция успешно удалена
+ *       404:
+ *         description: Транзакция не найдена
+ */
 const deleteTransaction = async (req, res, next) => {
   try {
     const transaction = await Transaction.findOneAndDelete({
@@ -177,6 +343,47 @@ const deleteTransaction = async (req, res, next) => {
   }
 };
 
+/**
+ * @swagger
+ * /api/transactions/stats/summary:
+ *   get:
+ *     summary: Получить финансовую статистику
+ *     tags: [Transactions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *     responses:
+ *       200:
+ *         description: Финансовая статистика
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     totalIncome:
+ *                       type: number
+ *                     totalExpense:
+ *                       type: number
+ *                     balance:
+ *                       type: number
+ *                     transactionCount:
+ *                       type: integer
+ */
 const getSummary = async (req, res, next) => {
   try {
     const { startDate, endDate } = req.query;
@@ -261,4 +468,3 @@ module.exports = {
   getTransactionSchema,
   deleteTransactionSchema,
 };
-
