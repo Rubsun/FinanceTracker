@@ -287,10 +287,11 @@ describe('📁 Categories API', () => {
     let categoryId;
 
     beforeEach(async () => {
+      const uniqueName = `Test Category-${Date.now()}-${Math.random()}`;
       const response = await request(app)
         .post('/api/categories')
         .set('Authorization', `Bearer ${authToken}`)
-        .send({ name: 'Test Category', type: 'expense' });
+        .send({ name: uniqueName, type: 'expense' });
       categoryId = response.body.data._id;
     });
 
